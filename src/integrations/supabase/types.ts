@@ -14,7 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      complaints: {
+        Row: {
+          category: Database["public"]["Enums"]["complaint_category"]
+          created_at: string
+          department: string
+          description: string
+          full_name: string
+          id: string
+          image_urls: string[] | null
+          incident_date: string
+          student_email: string
+          subject: string
+          updated_at: string
+        }
+        Insert: {
+          category: Database["public"]["Enums"]["complaint_category"]
+          created_at?: string
+          department: string
+          description: string
+          full_name: string
+          id?: string
+          image_urls?: string[] | null
+          incident_date: string
+          student_email: string
+          subject: string
+          updated_at?: string
+        }
+        Update: {
+          category?: Database["public"]["Enums"]["complaint_category"]
+          created_at?: string
+          department?: string
+          description?: string
+          full_name?: string
+          id?: string
+          image_urls?: string[] | null
+          incident_date?: string
+          student_email?: string
+          subject?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -23,7 +64,14 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      complaint_category:
+        | "Facilities"
+        | "Academics"
+        | "Discipline"
+        | "Hostel"
+        | "Canteen"
+        | "Ragging"
+        | "Other"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +198,16 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      complaint_category: [
+        "Facilities",
+        "Academics",
+        "Discipline",
+        "Hostel",
+        "Canteen",
+        "Ragging",
+        "Other",
+      ],
+    },
   },
 } as const
