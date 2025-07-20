@@ -1,11 +1,8 @@
-import { useState } from "react";
-import { ComplaintForm } from "@/components/ComplaintForm";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { Shield, GraduationCap, MessageSquare, Sparkles } from "lucide-react";
 
 const Index = () => {
-  const [showForm, setShowForm] = useState(false);
 
   return (
     <div className="min-h-screen bg-[image:var(--gradient-background)] relative overflow-hidden">
@@ -48,14 +45,15 @@ const Index = () => {
 
           {/* CTA Buttons */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-8 animate-fade-in-delay">
-            <Button 
-              onClick={() => setShowForm(true)}
-              size="lg"
-              className="bg-[image:var(--gradient-primary)] hover:shadow-[var(--shadow-primary)] transition-all duration-300 hover:scale-105 text-lg px-8 py-4"
-            >
-              <MessageSquare className="h-5 w-5 mr-2" />
-              Raise a Complaint
-            </Button>
+            <Link to="/complaint">
+              <Button 
+                size="lg"
+                className="bg-[image:var(--gradient-primary)] hover:shadow-[var(--shadow-primary)] transition-all duration-300 hover:scale-105 text-lg px-8 py-4"
+              >
+                <MessageSquare className="h-5 w-5 mr-2" />
+                Raise a Complaint
+              </Button>
+            </Link>
             
             <Link to="/admin">
               <Button 
@@ -96,22 +94,6 @@ const Index = () => {
             </div>
           </div>
         </div>
-
-        {/* Complaint Form */}
-        {showForm && (
-          <div className="max-w-2xl mx-auto animate-scale-in">
-            <div className="mb-6 text-center">
-              <Button 
-                variant="ghost" 
-                onClick={() => setShowForm(false)}
-                className="text-muted-foreground hover:text-foreground"
-              >
-                ← Back to Home
-              </Button>
-            </div>
-            <ComplaintForm />
-          </div>
-        )}
       </div>
     </div>
   );
