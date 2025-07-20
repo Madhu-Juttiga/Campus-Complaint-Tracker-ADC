@@ -69,7 +69,8 @@ const AdminLogin = () => {
             <Shield className="h-8 w-8 text-blue-600" />
           </div>
           <CardTitle className="text-2xl font-bold">Admin Login</CardTitle>
-          <p className="text-gray-600">Access the complaint management system</p>
+          <p className="text-gray-600">Aditya Degree College Rajahmundry</p>
+          <p className="text-sm text-gray-500">Complaint Management System</p>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleLogin} className="space-y-4">

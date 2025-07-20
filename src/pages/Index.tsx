@@ -11,8 +11,11 @@ const Index = () => {
         {/* Header */}
         <div className="text-center mb-12">
           <h1 className="text-4xl font-bold text-gray-900 mb-4">
-            Campus Complaint Tracker
+            Aditya Degree College Rajahmundry
           </h1>
+          <h2 className="text-2xl font-semibold text-gray-700 mb-4">
+            Complaint Management System
+          </h2>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
             Submit your complaints anonymously and help us improve our campus environment
           </p>
