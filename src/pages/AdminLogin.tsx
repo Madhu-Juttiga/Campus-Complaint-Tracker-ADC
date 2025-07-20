@@ -115,11 +115,6 @@ const AdminLogin = () => {
             </Button>
           </form>
 
-          <div className="mt-6 p-4 bg-blue-50 rounded-lg">
-            <p className="text-sm text-blue-800 font-medium">Demo Credentials:</p>
-            <p className="text-sm text-blue-700">ID: Bca6969</p>
-            <p className="text-sm text-blue-700">Password: Adityabca@2025</p>
-          </div>
         </CardContent>
       </Card>
     </div>
