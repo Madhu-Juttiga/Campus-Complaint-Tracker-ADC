@@ -16,8 +16,8 @@ const AdminLogin = () => {
 
   // Hardcoded admin credentials
   const ADMIN_CREDENTIALS = {
-    id: "admin123",
-    password: "campusadmin2024"
+    id: "Bca6969",
+    password: "Adityabca@2025"
   };
 
   useEffect(() => {
@@ -117,8 +117,8 @@ const AdminLogin = () => {
 
           <div className="mt-6 p-4 bg-blue-50 rounded-lg">
             <p className="text-sm text-blue-800 font-medium">Demo Credentials:</p>
-            <p className="text-sm text-blue-700">ID: admin123</p>
-            <p className="text-sm text-blue-700">Password: campusadmin2024</p>
+            <p className="text-sm text-blue-700">ID: Bca6969</p>
+            <p className="text-sm text-blue-700">Password: Adityabca@2025</p>
           </div>
         </CardContent>
       </Card>
