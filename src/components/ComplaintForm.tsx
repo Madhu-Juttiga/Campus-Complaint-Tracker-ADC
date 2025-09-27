@@ -13,6 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
@@ -27,9 +28,10 @@ const complaintCategories = [
 ] as const;
 
 const complaintSchema = z.object({
-  fullName: z.string().min(2, "Name must be at least 2 characters"),
-  studentEmail: z.string().email("Please enter a valid email"),
-  department: z.string().min(2, "Department is required"),
+  isAnonymous: z.boolean().default(false),
+  fullName: z.string().optional(),
+  studentEmail: z.string().optional(),
+  department: z.string().optional(),
   category: z.enum(complaintCategories, {
     required_error: "Please select a category",
   }),
@@ -38,6 +40,16 @@ const complaintSchema = z.object({
   incidentDate: z.date({
     required_error: "Please select a date",
   }),
+}).refine((data) => {
+  if (!data.isAnonymous) {
+    return data.fullName && data.fullName.length >= 2 && 
+           data.studentEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.studentEmail) &&
+           data.department && data.department.length >= 2;
+  }
+  return true;
+}, {
+  message: "Name, email, and department are required for non-anonymous complaints",
+  path: ["fullName"]
 });
 
 type ComplaintFormData = z.infer<typeof complaintSchema>;
@@ -51,6 +63,7 @@ export const ComplaintForm = () => {
   const form = useForm<ComplaintFormData>({
     resolver: zodResolver(complaintSchema),
     defaultValues: {
+      isAnonymous: false,
       fullName: "",
       studentEmail: "",
       department: "",
@@ -58,6 +71,8 @@ export const ComplaintForm = () => {
       description: "",
     },
   });
+
+  const isAnonymous = form.watch("isAnonymous");
 
   const handleImageSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || []);
@@ -131,14 +146,15 @@ export const ComplaintForm = () => {
       const { error: insertError } = await supabase
         .from('complaints')
         .insert({
-          full_name: data.fullName,
-          student_email: data.studentEmail,
-          department: data.department,
+          full_name: data.isAnonymous ? null : data.fullName,
+          student_email: data.isAnonymous ? null : data.studentEmail,
+          department: data.isAnonymous ? null : data.department,
           category: data.category,
           subject: data.subject,
           description: data.description,
           incident_date: format(data.incidentDate, 'yyyy-MM-dd'),
           image_urls: imageUrls,
+          is_anonymous: data.isAnonymous,
         });
 
       if (insertError) {
@@ -198,47 +214,88 @@ export const ComplaintForm = () => {
       </CardHeader>
       <CardContent>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-          {/* Personal Information */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="fullName">Full Name *</Label>
-              <Input
-                id="fullName"
-                {...form.register("fullName")}
-                placeholder="Enter your full name"
-              />
-              {form.formState.errors.fullName && (
-                <p className="text-sm text-red-600">{form.formState.errors.fullName.message}</p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="studentEmail">Student Email *</Label>
-              <Input
-                id="studentEmail"
-                type="email"
-                {...form.register("studentEmail")}
-                placeholder="your.email@college.edu"
-              />
-              {form.formState.errors.studentEmail && (
-                <p className="text-sm text-red-600">{form.formState.errors.studentEmail.message}</p>
-              )}
-            </div>
+          {/* Anonymous Option */}
+          <div className="flex items-center space-x-2 p-4 border rounded-lg bg-gray-50">
+            <Checkbox
+              id="anonymous"
+              checked={isAnonymous}
+              onCheckedChange={(checked) => form.setValue("isAnonymous", checked as boolean)}
+            />
+            <Label htmlFor="anonymous" className="text-sm font-medium">
+              Submit complaint anonymously
+            </Label>
+            <span className="text-xs text-gray-500 ml-2">
+              (Your personal details won't be stored)
+            </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="department">Department/Class *</Label>
-              <Input
-                id="department"
-                {...form.register("department")}
-                placeholder="e.g., Computer Science, Year 2"
-              />
-              {form.formState.errors.department && (
-                <p className="text-sm text-red-600">{form.formState.errors.department.message}</p>
-              )}
-            </div>
+          {/* Personal Information */}
+          {!isAnonymous && (
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="fullName">Full Name *</Label>
+                  <Input
+                    id="fullName"
+                    {...form.register("fullName")}
+                    placeholder="Enter your full name"
+                  />
+                  {form.formState.errors.fullName && (
+                    <p className="text-sm text-red-600">{form.formState.errors.fullName.message}</p>
+                  )}
+                </div>
 
+                <div className="space-y-2">
+                  <Label htmlFor="studentEmail">Student Email *</Label>
+                  <Input
+                    id="studentEmail"
+                    type="email"
+                    {...form.register("studentEmail")}
+                    placeholder="your.email@college.edu"
+                  />
+                  {form.formState.errors.studentEmail && (
+                    <p className="text-sm text-red-600">{form.formState.errors.studentEmail.message}</p>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="department">Department/Class *</Label>
+                  <Input
+                    id="department"
+                    {...form.register("department")}
+                    placeholder="e.g., Computer Science, Year 2"
+                  />
+                  {form.formState.errors.department && (
+                    <p className="text-sm text-red-600">{form.formState.errors.department.message}</p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Category *</Label>
+                  <Select onValueChange={(value) => form.setValue("category", value as typeof complaintCategories[number])}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select complaint category" />
+                    </SelectTrigger>
+                    <SelectContent className="z-50 bg-white">
+                      {complaintCategories.map((category) => (
+                        <SelectItem key={category} value={category}>
+                          {category}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {form.formState.errors.category && (
+                    <p className="text-sm text-red-600">{form.formState.errors.category.message}</p>
+                  )}
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Category for anonymous complaints */}
+          {isAnonymous && (
             <div className="space-y-2">
               <Label>Category *</Label>
               <Select onValueChange={(value) => form.setValue("category", value as typeof complaintCategories[number])}>
@@ -257,9 +314,7 @@ export const ComplaintForm = () => {
                 <p className="text-sm text-red-600">{form.formState.errors.category.message}</p>
               )}
             </div>
-          </div>
-
-          {/* Complaint Details */}
+          )}
           <div className="space-y-2">
             <Label htmlFor="subject">Complaint Subject *</Label>
             <Input

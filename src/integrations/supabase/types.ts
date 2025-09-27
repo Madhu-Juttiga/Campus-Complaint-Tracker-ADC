@@ -7,10 +7,10 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instanciate createClient with right options
+  // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "12.2.3 (519615d)"
+    PostgrestVersion: "13.0.5"
   }
   public: {
     Tables: {
@@ -18,39 +18,42 @@ export type Database = {
         Row: {
           category: Database["public"]["Enums"]["complaint_category"]
           created_at: string
-          department: string
+          department: string | null
           description: string
-          full_name: string
+          full_name: string | null
           id: string
           image_urls: string[] | null
           incident_date: string
-          student_email: string
+          is_anonymous: boolean | null
+          student_email: string | null
           subject: string
           updated_at: string
         }
         Insert: {
           category: Database["public"]["Enums"]["complaint_category"]
           created_at?: string
-          department: string
+          department?: string | null
           description: string
-          full_name: string
+          full_name?: string | null
           id?: string
           image_urls?: string[] | null
           incident_date: string
-          student_email: string
+          is_anonymous?: boolean | null
+          student_email?: string | null
           subject: string
           updated_at?: string
         }
         Update: {
           category?: Database["public"]["Enums"]["complaint_category"]
           created_at?: string
-          department?: string
+          department?: string | null
           description?: string
-          full_name?: string
+          full_name?: string | null
           id?: string
           image_urls?: string[] | null
           incident_date?: string
-          student_email?: string
+          is_anonymous?: boolean | null
+          student_email?: string | null
           subject?: string
           updated_at?: string
         }

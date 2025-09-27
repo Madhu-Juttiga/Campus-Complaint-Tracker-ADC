@@ -5,21 +5,22 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { LogOut, Calendar, Mail, User, Building, AlertTriangle, Eye, Home } from "lucide-react";
+import { LogOut, Calendar, Mail, User, Building, AlertTriangle, Eye, Home, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 
 interface Complaint {
   id: string;
-  full_name: string;
-  student_email: string;
-  department: string;
+  full_name: string | null;
+  student_email: string | null;
+  department: string | null;
   category: string;
   subject: string;
   description: string;
   incident_date: string;
   image_urls: string[];
   created_at: string;
+  is_anonymous: boolean;
 }
 
 const AdminDashboard = () => {
@@ -85,6 +86,40 @@ const AdminDashboard = () => {
       description: "You have been logged out successfully",
     });
     navigate("/admin");
+  };
+
+  const deleteComplaint = async (complaintId: string) => {
+    if (!window.confirm("Are you sure you want to delete this complaint? This action cannot be undone.")) {
+      return;
+    }
+
+    try {
+      const { error } = await supabase
+        .from('complaints')
+        .delete()
+        .eq('id', complaintId);
+
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      setComplaints(complaints.filter(c => c.id !== complaintId));
+      if (selectedComplaint?.id === complaintId) {
+        setSelectedComplaint(null);
+      }
+
+      toast({
+        title: "Complaint deleted",
+        description: "The complaint has been successfully deleted.",
+      });
+    } catch (error) {
+      console.error('Error deleting complaint:', error);
+      toast({
+        title: "Error",
+        description: "Failed to delete complaint. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   const getCategoryColor = (category: string) => {
@@ -239,29 +274,46 @@ const AdminDashboard = () => {
                         </span>
                       </div>
                     </div>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setSelectedComplaint(complaint)}
-                    >
-                      <Eye className="h-4 w-4 mr-2" />
-                      View Details
-                    </Button>
+                     <div className="flex gap-2">
+                       <Button
+                         variant="outline"
+                         size="sm"
+                         onClick={() => setSelectedComplaint(complaint)}
+                       >
+                         <Eye className="h-4 w-4 mr-2" />
+                         View Details
+                       </Button>
+                       <Button
+                         variant="outline"
+                         size="sm"
+                         onClick={() => deleteComplaint(complaint.id)}
+                         className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                       >
+                         <Trash2 className="h-4 w-4 mr-2" />
+                         Delete
+                       </Button>
+                     </div>
                   </div>
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                     <div className="flex items-center gap-2">
                       <User className="h-4 w-4 text-gray-400" />
-                      <span className="text-sm">{complaint.full_name}</span>
+                      <span className="text-sm">
+                        {complaint.is_anonymous ? 'Anonymous' : complaint.full_name}
+                      </span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Mail className="h-4 w-4 text-gray-400" />
-                      <span className="text-sm">{complaint.student_email}</span>
+                      <span className="text-sm">
+                        {complaint.is_anonymous ? 'Anonymous' : complaint.student_email}
+                      </span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Building className="h-4 w-4 text-gray-400" />
-                      <span className="text-sm">{complaint.department}</span>
+                      <span className="text-sm">
+                        {complaint.is_anonymous ? 'Anonymous' : complaint.department}
+                      </span>
                     </div>
                   </div>
                   <p className="text-gray-700 line-clamp-2">{complaint.description}</p>
@@ -303,13 +355,13 @@ const AdminDashboard = () => {
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <strong>Student:</strong> {selectedComplaint.full_name}
+                  <strong>Student:</strong> {selectedComplaint.is_anonymous ? 'Anonymous' : selectedComplaint.full_name}
                 </div>
                 <div>
-                  <strong>Email:</strong> {selectedComplaint.student_email}
+                  <strong>Email:</strong> {selectedComplaint.is_anonymous ? 'Anonymous' : selectedComplaint.student_email}
                 </div>
                 <div>
-                  <strong>Department:</strong> {selectedComplaint.department}
+                  <strong>Department:</strong> {selectedComplaint.is_anonymous ? 'Anonymous' : selectedComplaint.department}
                 </div>
                 <div>
                   <strong>Incident Date:</strong> {format(new Date(selectedComplaint.incident_date), 'MMM dd, yyyy')}
