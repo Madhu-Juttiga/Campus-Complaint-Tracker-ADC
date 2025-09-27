@@ -204,7 +204,7 @@ const AdminDashboard = () => {
               <Building className="h-8 w-8 text-purple-600" />
               <div className="ml-4">
                 <p className="text-2xl font-bold">
-                  {new Set(complaints.map(c => c.department)).size}
+                  {new Set(complaints.filter(c => c.department).map(c => c.department)).size}
                 </p>
                 <p className="text-gray-600">Departments</p>
               </div>
@@ -216,9 +216,9 @@ const AdminDashboard = () => {
               <User className="h-8 w-8 text-orange-600" />
               <div className="ml-4">
                 <p className="text-2xl font-bold">
-                  {new Set(complaints.map(c => c.student_email)).size}
+                  {new Set(complaints.filter(c => c.student_email).map(c => c.student_email)).size}
                 </p>
-                <p className="text-gray-600">Students</p>
+                <p className="text-gray-600">Registered Students</p>
               </div>
             </CardContent>
           </Card>
@@ -227,13 +227,13 @@ const AdminDashboard = () => {
         {/* Filters */}
         <Card className="mb-6">
           <CardContent className="p-6">
-            <div className="flex items-center gap-4">
-              <label className="text-sm font-medium">Filter by Category:</label>
+            <div className="flex items-center gap-4 flex-wrap">
+              <label className="text-sm font-medium text-foreground">Filter by Category:</label>
               <Select value={selectedCategory} onValueChange={setSelectedCategory}>
                 <SelectTrigger className="w-48">
                   <SelectValue placeholder="All Categories" />
                 </SelectTrigger>
-                <SelectContent className="bg-white z-50">
+                <SelectContent className="bg-background border shadow-md z-50">
                   <SelectItem value="all">All Categories</SelectItem>
                   {categories.map((category) => (
                     <SelectItem key={category} value={category}>
@@ -261,35 +261,41 @@ const AdminDashboard = () => {
           ) : (
             filteredComplaints.map((complaint) => (
               <Card key={complaint.id} className="hover:shadow-md transition-shadow">
-                <CardHeader>
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <CardTitle className="text-lg">{complaint.subject}</CardTitle>
-                      <div className="flex items-center gap-2 mt-2">
+                <CardHeader className="pb-3">
+                  <div className="flex justify-between items-start gap-4">
+                    <div className="min-w-0 flex-1">
+                      <CardTitle className="text-lg line-clamp-2">{complaint.subject}</CardTitle>
+                      <div className="flex items-center gap-2 mt-2 flex-wrap">
                         <Badge className={getCategoryColor(complaint.category)}>
                           {complaint.category}
                         </Badge>
-                        <span className="text-sm text-gray-500">
+                        {complaint.is_anonymous && (
+                          <Badge variant="secondary" className="bg-gray-100 text-gray-700">
+                            Anonymous
+                          </Badge>
+                        )}
+                        <span className="text-sm text-muted-foreground">
                           {format(new Date(complaint.created_at), 'MMM dd, yyyy')}
                         </span>
                       </div>
                     </div>
-                     <div className="flex gap-2">
+                     <div className="flex gap-2 flex-shrink-0">
                        <Button
                          variant="outline"
                          size="sm"
                          onClick={() => setSelectedComplaint(complaint)}
+                         className="whitespace-nowrap"
                        >
-                         <Eye className="h-4 w-4 mr-2" />
-                         View Details
+                         <Eye className="h-4 w-4 mr-1" />
+                         View
                        </Button>
                        <Button
                          variant="outline"
                          size="sm"
                          onClick={() => deleteComplaint(complaint.id)}
-                         className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                         className="text-red-600 hover:text-red-700 hover:bg-red-50 whitespace-nowrap"
                        >
-                         <Trash2 className="h-4 w-4 mr-2" />
+                         <Trash2 className="h-4 w-4 mr-1" />
                          Delete
                        </Button>
                      </div>
@@ -333,8 +339,8 @@ const AdminDashboard = () => {
 
       {/* Complaint Detail Modal */}
       {selectedComplaint && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <Card className="w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-[100] animate-fade-in">
+          <Card className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-background shadow-lg animate-scale-in">
             <CardHeader>
               <div className="flex justify-between items-start">
                 <div>
