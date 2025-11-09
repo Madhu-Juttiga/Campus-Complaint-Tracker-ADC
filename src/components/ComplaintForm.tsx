@@ -135,7 +135,8 @@ export const ComplaintForm = () => {
     return uploadedUrls;
   };
 
-  const onSubmit = async (data: ComplaintFormData) => {
+  const onSubmit = async (data: ComplaintFormData, event?: React.BaseSyntheticEvent) => {
+    event?.preventDefault();
     setIsSubmitting(true);
 
     try {
@@ -213,7 +214,10 @@ export const ComplaintForm = () => {
         <CardTitle className="text-2xl text-center">Submit a Complaint</CardTitle>
       </CardHeader>
       <CardContent>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <form onSubmit={(e) => {
+          e.preventDefault();
+          form.handleSubmit(onSubmit)(e);
+        }} className="space-y-6">
           {/* Anonymous Option */}
           <div className="flex items-center space-x-2 p-4 border rounded-lg bg-gray-50">
             <Checkbox
